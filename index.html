@@ -170,6 +170,18 @@
       border-radius: 8px;
       background: #fff;
     }
+    #tab-hangshi.active .hangshi-frame.fs-full {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      border-radius: 10px;
+      z-index: 40;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+    }
     @media (max-width: 860px) {
       .container { padding: 28px 20px; }
     }
@@ -529,12 +541,26 @@
           tweetsLoaded = true;
           loadTweets();
         }
-        if (name === 'hangshi' && !hangshiLoaded) {
-          hangshiLoaded = true;
+        if (name === 'hangshi') {
           var f = document.getElementById('hangshi-frame');
-          f.src = f.dataset.src;
+          if (!hangshiLoaded) {
+            hangshiLoaded = true;
+            f.src = f.dataset.src;
+          }
+          f.classList.add('fs-full');
+          positionHangshiFrame();
         }
       }
+      function positionHangshiFrame() {
+        var f = document.getElementById('hangshi-frame');
+        if (!f.classList.contains('fs-full')) return;
+        var nav = document.querySelector('.tabs').getBoundingClientRect();
+        var top = Math.round(nav.bottom + 10);
+        f.style.top = top + 'px';
+        f.style.width = Math.max(320, window.innerWidth - 24) + 'px';
+        f.style.height = Math.max(320, window.innerHeight - top - 12) + 'px';
+      }
+      window.addEventListener('resize', positionHangshiFrame);
       document.querySelectorAll('.tab').forEach(function (t) {
         t.addEventListener('click', function () { location.hash = t.dataset.tab; });
       });
