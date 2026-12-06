@@ -162,6 +162,14 @@
     .tab.active { color: var(--text); border-bottom-color: var(--accent); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+    .hangshi-frame {
+      width: 100%;
+      height: calc(100vh - 150px);
+      min-height: 480px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
     @media (max-width: 860px) {
       .container { padding: 28px 20px; }
     }
@@ -178,6 +186,7 @@
       <button class="tab" data-tab="favorites">Favorites</button>
       <button class="tab" data-tab="jokes">从中作梗</button>
       <button class="tab" data-tab="tweets">Tweets</button>
+      <button class="tab" data-tab="hangshi">行什</button>
     </nav>
     <div class="tab-panel active" id="tab-home">
         <div class="header">
@@ -498,12 +507,17 @@
       </section>
     </div>
 
+    <div class="tab-panel" id="tab-hangshi">
+      <iframe class="hangshi-frame" id="hangshi-frame" data-src="https://glorysdj.github.io/hangshi/" title="行什 hangshi — 开源模型架构谱系"></iframe>
+    </div>
+
     <div class="footer">© glorysdj · Built with GitHub Pages</div>
   </div>
   <script>
     (function () {
-      var names = ['home', 'favorites', 'jokes', 'tweets'];
+      var names = ['home', 'favorites', 'jokes', 'tweets', 'hangshi'];
       var tweetsLoaded = false;
+      var hangshiLoaded = false;
       function activate(name) {
         document.querySelectorAll('.tab').forEach(function (t) {
           t.classList.toggle('active', t.dataset.tab === name);
@@ -514,6 +528,11 @@
         if (name === 'tweets' && !tweetsLoaded) {
           tweetsLoaded = true;
           loadTweets();
+        }
+        if (name === 'hangshi' && !hangshiLoaded) {
+          hangshiLoaded = true;
+          var f = document.getElementById('hangshi-frame');
+          f.src = f.dataset.src;
         }
       }
       document.querySelectorAll('.tab').forEach(function (t) {
