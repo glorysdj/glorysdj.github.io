@@ -162,6 +162,16 @@
     .tab.active { color: var(--text); border-bottom-color: var(--accent); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+    /* 行什 tab 上的数据新鲜度徽标：读 hangshi 的 data/meta.json，缺则退回 models.json 的 Last-Modified */
+    .hs-age {
+      margin-left: 7px;
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      opacity: .8;
+    }
+    .hs-age.late { color: #d99a2b; opacity: 1; }
     .hangshi-frame {
       width: 100%;
       height: calc(100vh - 150px);
@@ -198,7 +208,7 @@
       <button class="tab" data-tab="favorites">Favorites</button>
       <button class="tab" data-tab="jokes">从中作梗</button>
       <button class="tab" data-tab="tweets">Tweets</button>
-      <button class="tab" data-tab="hangshi">行什</button>
+      <button class="tab" data-tab="hangshi">行什<span class="hs-age" id="hs-age"></span></button>
     </nav>
     <div class="tab-panel active" id="tab-home">
         <div class="header">
@@ -542,6 +552,7 @@
           loadTweets();
         }
         if (name === 'hangshi') {
+          loadHangshiStamp();   // 每次进 tab 再确认一次新鲜度（两个静态小文件，忽略缓存）
           var f = document.getElementById('hangshi-frame');
           if (!hangshiLoaded) {
             hangshiLoaded = true;
@@ -570,6 +581,35 @@
       });
       var h0 = location.hash.slice(1);
       if (names.indexOf(h0) !== -1) activate(h0);
+
+      // 行什 tab 上的新鲜度徽标：优先读 hangshi CI 写的 data/meta.json（北京时间戳），
+      // 没有就退回 models.json 的 HTTP Last-Modified；跨源 / 离线取不到就整块不显示。
+      var HS = 'https://glorysdj.github.io/hangshi/';
+      async function loadHangshiStamp() {
+        var el = document.getElementById('hs-age');
+        if (!el) return;
+        var d = null;
+        try {
+          var r = await fetch(HS + 'data/meta.json', { cache: 'no-store' });
+          if (r.ok) { var j = await r.json(); if (j && j.generated) d = new Date(j.generated); }
+        } catch (e) {}
+        if (!d) {
+          try {
+            var r2 = await fetch(HS + 'data/models.json', { method: 'HEAD', cache: 'no-store' });
+            var lm = r2.ok && r2.headers.get('last-modified');
+            if (lm) d = new Date(lm);
+          } catch (e) {}
+        }
+        if (!d || isNaN(d)) { el.textContent = ''; return; }
+        var h = (Date.now() - d) / 36e5;
+        el.textContent = '· ' + (h < 1 ? '刚刚'
+          : h < 24 ? Math.round(h) + ' 小时前'
+          : (h / 24).toFixed(h / 24 < 10 ? 1 : 0) + ' 天前');
+        el.classList.toggle('late', h > 30);
+        el.title = 'hangshi 数据刷新：' +
+          d.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（北京）';
+      }
+      loadHangshiStamp();
 
       async function loadTweets() {
         var list = document.getElementById('tweets-list');
